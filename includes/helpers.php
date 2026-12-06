@@ -351,7 +351,8 @@ function handle_product_image_upload(array $file): array
     if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
         return ['ok' => false, 'path' => '', 'error' => 'Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF.'];
     }
-    if (@getimagesize($tmp) === false) {
+    $info = @getimagesize($tmp);
+    if ($info === false) {
         return ['ok' => false, 'path' => '', 'error' => 'Tệp tải lên không phải là ảnh hợp lệ.'];
     }
     $dir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'uploads';
@@ -359,8 +360,32 @@ function handle_product_image_upload(array $file): array
         mkdir($dir, 0775, true);
     }
     $name = 'prod-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
-    if (!move_uploaded_file($tmp, $dir . DIRECTORY_SEPARATOR . $name)) {
+    $dest = $dir . DIRECTORY_SEPARATOR . $name;
+    if (!move_uploaded_file($tmp, $dest)) {
         return ['ok' => false, 'path' => '', 'error' => 'Không lưu được tệp ảnh vào thư mục uploads.'];
+    }
+    // Downscale oversized uploads (>800px) when GD is available to keep storefront fast on low-end PCs
+    if (max((int)$info[0], (int)$info[1]) > 800 && $ext !== 'gif' && function_exists('imagecreatefromstring')) {
+        $raw = @file_get_contents($dest);
+        $src = $raw !== false ? @imagecreatefromstring($raw) : false;
+        if ($src) {
+            $scale = 800 / max((int)$info[0], (int)$info[1]);
+            $nw = max(1, (int)round($info[0] * $scale));
+            $nh = max(1, (int)round($info[1] * $scale));
+            $dst = imagecreatetruecolor($nw, $nh);
+            if ($ext === 'png' || $ext === 'webp') {
+                imagealphablending($dst, false);
+                imagesavealpha($dst, true);
+            }
+            imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, (int)$info[0], (int)$info[1]);
+            if ($ext === 'png') {
+                imagepng($dst, $dest, 7);
+            } elseif ($ext === 'webp' && function_exists('imagewebp')) {
+                imagewebp($dst, $dest, 82);
+            } else {
+                imagejpeg($dst, $dest, 82);
+            }
+        }
     }
     return ['ok' => true, 'path' => 'assets/uploads/' . $name, 'error' => ''];
 }

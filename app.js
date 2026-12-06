@@ -140,7 +140,7 @@
 
     const filtered = list.filter((p) => {
       if (category !== 'Tất cả' && p.category !== category) return false;
-      return !query || normalizeVN(`${p.name} ${p.category} ${p.tag || ''}`).includes(query);
+      return !query || (p._searchKey || normalizeVN(`${p.name} ${p.category} ${p.tag || ''}`)).includes(query);
     });
 
     if (sortBy === 'price-asc') return [...filtered].sort((a, b) => a.price - b.price);
@@ -169,7 +169,8 @@
     const $ = (id) => document.getElementById(id);
     const baseCfg = root.SHOP_CONFIG || {};
     const config = { ...baseCfg, vouchers: { ...(baseCfg.vouchers || {}) } };
-    let products = Array.isArray(root.SHOP_PRODUCTS) ? [...root.SHOP_PRODUCTS] : [];
+    const indexProducts = (list) => list.map((p) => ({ ...p, _searchKey: normalizeVN(`${p.name} ${p.category} ${p.tag || ''}`) }));
+    let products = indexProducts(Array.isArray(root.SHOP_PRODUCTS) ? root.SHOP_PRODUCTS : []);
     const productsMap = new Map(products.map((p) => [p.id, p]));
 
     const state = {
@@ -338,7 +339,7 @@
         card.innerHTML = `
           <div class="card-media">
             <button type="button" class="card-image-btn" data-action="quick-view" data-id="${escapeHTML(p.id)}" aria-label="Xem nhanh ${escapeHTML(p.name)}">
-              <img class="card-image" src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" loading="lazy" />
+              <img class="card-image" src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" loading="lazy" decoding="async" width="400" height="400" />
             </button>
             <div class="card-badges">
               ${p.tag ? `<span class="badge badge-tag">${escapeHTML(p.tag)}</span>` : ''}
@@ -402,7 +403,7 @@
             <div class="cart-item-check-wrap">
               <input type="checkbox" class="cart-item-checkbox" data-action="toggle-item" data-key="${escapeHTML(item.key)}" aria-label="Chọn ${escapeHTML(p.name)}" ${item.selected !== false ? 'checked' : ''} />
             </div>
-            <img class="cart-item-img" src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" />
+            <img class="cart-item-img" src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" loading="lazy" decoding="async" width="72" height="72" />
             <div class="cart-item-info">
               <div class="cart-item-head">
                 <h3 class="cart-item-title">${escapeHTML(p.name)}</h3>
@@ -544,10 +545,6 @@
 
       saveCart();
       renderCart();
-      const badge = $('cart-badge');
-      badge.classList.remove('is-bouncing');
-      void badge.offsetWidth;
-      badge.classList.add('is-bouncing');
       showToast(`Đã thêm "${p.name}" (${chosen}) vào giỏ`, { actionLabel: 'Xem giỏ', onAction: () => setCartDrawerOpen(true) });
     }
 
@@ -698,11 +695,13 @@
       else showToast('Hãy thêm sản phẩm vào giỏ rồi chọn mã MEMBER15 nhé!');
     }
 
-    // Event bindings
+    // Event bindings (debounced search for low-end CPUs)
+    let searchTimer = null;
     $('search-input').addEventListener('input', (e) => {
       state.search = e.target.value;
       $('search-clear').hidden = state.search.length === 0;
-      renderProducts();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderProducts, 120);
     });
     $('search-clear').addEventListener('click', () => {
       state.search = '';
@@ -1012,8 +1011,10 @@
     });
 
     async function initBackend() {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
       try {
-        const res = await fetch('api/bootstrap.php', { credentials: 'same-origin', cache: 'no-store' });
+        const res = await fetch('api/bootstrap.php', { credentials: 'same-origin', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
         if (!(res.headers.get('content-type') || '').includes('application/json')) return;
         const data = await res.json();
         if (res.status === 503 && data && data.needsSetup) { $('setup-notice').hidden = false; return; }
@@ -1023,7 +1024,7 @@
         state.phpUser = data.user || null;
         state.orders = Array.isArray(data.orders) ? data.orders : [];
         if (Array.isArray(data.products)) {
-          products = data.products;
+          products = indexProducts(data.products);
           productsMap.clear();
           products.forEach((p) => productsMap.set(p.id, p));
         }
@@ -1035,7 +1036,9 @@
         if (state.cart.length !== prevLen || !state.voucherCode) saveCart();
 
         renderCategoryFilters(); renderVoucherChips(); renderProducts(); renderAuthUI(); renderCart();
-      } catch (_e) {}
+      } catch (_e) {} finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
     document.addEventListener('keydown', (e) => {

@@ -22,6 +22,9 @@ try {
     }
 
     $userRow = current_user($pdo);
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
     json_response([
         'ok' => true,
         'mode' => 'php',

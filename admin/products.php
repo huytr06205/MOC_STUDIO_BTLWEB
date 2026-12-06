@@ -109,7 +109,7 @@ if ($filterCategory !== '') {
     $params[] = $filterCategory;
 }
 
-$listStmt = $pdo->prepare('SELECT * FROM products' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC');
+$listStmt = $pdo->prepare('SELECT * FROM products' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC LIMIT 200');
 $listStmt->execute($params);
 $products = $listStmt->fetchAll();
 $categories = $pdo->query('SELECT DISTINCT category FROM products ORDER BY category ASC')->fetchAll(PDO::FETCH_COLUMN);
@@ -214,7 +214,7 @@ render_admin_header('Quản lý sản phẩm & giá tiền', 'products', $adminU
           <tr>
             <td>
               <div class="row-actions" style="flex-wrap:nowrap;">
-                <img class="thumb-sm" src="<?= h(admin_image_src((string)$p['image'])) ?>" alt="<?= h($p['name']) ?>" />
+                <img class="thumb-sm" src="<?= h(admin_image_src((string)$p['image'])) ?>" alt="<?= h($p['name']) ?>" loading="lazy" decoding="async" />
                 <div><strong><?= h($p['name']) ?></strong><div class="form-help"><?= h($p['slug']) ?> • Đã bán: <?= (int)$p['sold'] ?></div></div>
               </div>
             </td>

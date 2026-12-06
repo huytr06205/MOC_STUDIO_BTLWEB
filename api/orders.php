@@ -13,6 +13,9 @@ try {
 $user = current_user($pdo);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
     if (!$user) {
         json_response(['ok' => false, 'message' => 'Vui lòng đăng nhập để xem lịch sử đơn hàng.'], 401);
     }

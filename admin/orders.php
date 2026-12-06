@@ -20,12 +20,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_csrf($flash)) {
 
 $filterStatus = trim((string)($_GET['status'] ?? ''));
 if ($filterStatus !== '' && isset(ORDER_STATUS_LABELS[$filterStatus])) {
-    $stmt = $pdo->prepare('SELECT * FROM orders WHERE status = ? ORDER BY created_at DESC, id DESC');
+    $stmt = $pdo->prepare('SELECT * FROM orders WHERE status = ? ORDER BY created_at DESC, id DESC LIMIT 100');
     $stmt->execute([$filterStatus]);
     $orders = $stmt->fetchAll();
 } else {
     $filterStatus = '';
-    $orders = $pdo->query('SELECT * FROM orders ORDER BY created_at DESC, id DESC')->fetchAll();
+    $orders = $pdo->query('SELECT * FROM orders ORDER BY created_at DESC, id DESC LIMIT 100')->fetchAll();
 }
 $itemsByOrder = fetch_order_items_map($pdo, $orders);
 
