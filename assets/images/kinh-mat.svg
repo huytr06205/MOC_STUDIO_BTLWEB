@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#f8f7f4" />
+      <stop offset="100%" stop-color="#efede7" />
+    </radialGradient>
+    <radialGradient id="dropShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#18181b" stop-opacity="0.16" />
+      <stop offset="65%" stop-color="#18181b" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#18181b" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="acetateFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2c2927" />
+      <stop offset="45%" stop-color="#171514" />
+      <stop offset="100%" stop-color="#0b0a09" />
+    </linearGradient>
+    <linearGradient id="acetateRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#524d49" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#141211" stop-opacity="0.1" />
+    </linearGradient>
+    <linearGradient id="lensTint" x1="15%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#3c3a37" />
+      <stop offset="55%" stop-color="#21201e" />
+      <stop offset="100%" stop-color="#121110" />
+    </linearGradient>
+    <linearGradient id="lensGlare" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="templeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a2725" />
+      <stop offset="100%" stop-color="#12100f" />
+    </linearGradient>
+  </defs>
+
+  <!-- Studio background matching #f5f4f0 -->
+  <rect width="800" height="800" fill="url(#studioBg)" />
+
+  <!-- Ground contact shadow -->
+  <ellipse cx="400" cy="522" rx="220" ry="30" fill="url(#dropShadow)" />
+  <ellipse cx="305" cy="492" rx="78" ry="12" fill="url(#dropShadow)" />
+  <ellipse cx="495" cy="492" rx="78" ry="12" fill="url(#dropShadow)" />
+
+  <!-- Sunglasses slight 3/4 perspective -->
+  <g transform="translate(0, -10)">
+    <!-- Back/right temple arm -->
+    <path d="M558 364 L640 318 C655 310 668 314 670 326 L652 340 C646 334 640 334 632 338 L552 384 Z" fill="url(#templeGrad)" opacity="0.88" />
+
+    <!-- Left temple arm extending toward rear-left -->
+    <path d="M180 374 L250 326 C262 318 275 320 280 328 L272 340 C266 335 258 336 250 342 L192 388 Z" fill="url(#templeGrad)" opacity="0.85" />
+
+    <!-- Keyhole bridge -->
+    <path d="M366 382 C382 365 418 365 434 382 L428 400 C414 390 386 390 372 400 Z" fill="url(#acetateFrame)" />
+    <path d="M372 378 C386 368 414 368 428 378" fill="none" stroke="#6b655f" stroke-width="2" stroke-opacity="0.55" stroke-linecap="round" />
+
+    <!-- Left frame -->
+    <ellipse cx="290" cy="410" rx="102" ry="94" fill="url(#acetateFrame)" />
+    <ellipse cx="290" cy="410" rx="100" ry="92" fill="none" stroke="url(#acetateRim)" stroke-width="3" />
+    <!-- Left lens -->
+    <ellipse cx="290" cy="412" rx="82" ry="74" fill="url(#lensTint)" />
+    <path d="M222 374 C246 344 294 336 334 352 L248 468 C222 446 210 408 222 374 Z" fill="url(#lensGlare)" />
+    <!-- Left rivets -->
+    <circle cx="204" cy="382" r="3.5" fill="#d6d3cd" />
+    <circle cx="204" cy="393" r="3.5" fill="#d6d3cd" />
+
+    <!-- Right frame -->
+    <ellipse cx="510" cy="410" rx="102" ry="94" fill="url(#acetateFrame)" />
+    <ellipse cx="510" cy="410" rx="100" ry="92" fill="none" stroke="url(#acetateRim)" stroke-width="3" />
+    <!-- Right lens -->
+    <ellipse cx="510" cy="412" rx="82" ry="74" fill="url(#lensTint)" />
+    <path d="M442 374 C466 344 514 336 554 352 L468 468 C442 446 430 408 442 374 Z" fill="url(#lensGlare)" />
+    <!-- Right rivets -->
+    <circle cx="596" cy="382" r="3.5" fill="#d6d3cd" />
+    <circle cx="596" cy="393" r="3.5" fill="#d6d3cd" />
+
+    <!-- Subtle top frame specular highlight -->
+    <path d="M220 338 C258 312 320 310 358 336" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M442 336 C480 310 542 312 580 338" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+</svg>

@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MỘC STUDIO — Thời trang &amp; Phụ kiện Tối Giản</title>
+  <meta
+    name="description"
+    content="Demo web bán hàng tối giản tối ưu trải nghiệm người dùng: tìm kiếm tức thì, lọc danh mục, xem nhanh, giỏ hàng trượt và đặt hàng 1 bước."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="MỘC STUDIO Trang chủ">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-text">
+          <span class="brand-name">MỘC STUDIO</span>
+          <span class="brand-sub">Essentials &amp; Minimal</span>
+        </span>
+      </a>
+
+      <div class="search-box" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Tìm áo thun, túi tote, kính mát..."
+          autocomplete="off"
+          aria-label="Tìm kiếm sản phẩm"
+        />
+        <button
+          id="search-clear"
+          type="button"
+          class="search-clear"
+          aria-label="Xóa từ khóa tìm kiếm"
+          hidden
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <a id="admin-link" href="admin/index.php" class="admin-trigger" hidden>Quản trị</a>
+
+        <button
+          id="auth-open-btn"
+          type="button"
+          class="auth-trigger"
+          aria-label="Đăng nhập hoặc đăng ký thành viên"
+          aria-controls="auth-modal"
+          aria-expanded="false"
+        >
+          <span id="auth-icon" class="auth-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span id="auth-avatar" class="auth-avatar" hidden>M</span>
+          <span id="auth-btn-label" class="auth-btn-label">Đăng nhập</span>
+        </button>
+
+        <button
+          id="cart-open-btn"
+          type="button"
+          class="cart-trigger"
+          aria-label="Mở giỏ hàng"
+          aria-controls="cart-drawer"
+          aria-expanded="false"
+        >
+          <span class="cart-trigger-icon-wrap">
+            <svg class="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M6 7h12l1 13H5L6 7z" stroke-linejoin="round" />
+              <path d="M9 7V6a3 3 0 0 1 6 0v1" stroke-linecap="round" />
+            </svg>
+            <span id="cart-badge" class="cart-badge" aria-live="polite">0</span>
+          </span>
+          <span class="cart-trigger-meta">
+            <span class="cart-trigger-label">Giỏ hàng</span>
+            <span id="header-cart-total" class="cart-trigger-total">0₫</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div id="setup-notice" class="setup-notice" hidden>
+      <div class="container setup-notice-inner">
+        <span>Chế độ PHP Laragon chưa khởi tạo MySQL. Mở trình cài đặt 1 chạm để kích hoạt quản trị &amp; database:</span>
+        <a href="setup.php" class="btn btn-primary btn-sm">Cài đặt ngay (setup.php)</a>
+      </div>
+    </div>
+
+    <!-- Compact Hero Banner -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">Bộ sưu tập Thu Đông • Tối giản mỗi ngày</span>
+          <h1>Trang phục tinh gọn, dễ phối cho mọi lịch trình</h1>
+          <p class="hero-desc">
+            Chọn nhanh phân loại, chỉnh sửa giỏ hàng ngay bên cạnh và đặt hàng chỉ trong một bước.
+          </p>
+        </div>
+        <div class="hero-perks" aria-label="Ưu đãi nổi bật">
+          <div class="perk-pill">
+            <span class="perk-dot perk-dot-green" aria-hidden="true"></span>
+            <span>Freeship đơn từ 500k</span>
+          </div>
+          <div class="perk-pill">
+            <span class="perk-dot perk-dot-accent" aria-hidden="true"></span>
+            <span>Mã <strong>GIAM10</strong> giảm 10%</span>
+          </div>
+          <div class="perk-pill">
+            <span class="perk-dot perk-dot-ink" aria-hidden="true"></span>
+            <span>Đổi trả 7 ngày</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog Controls & Product Grid -->
+    <section class="catalog-section" aria-label="Danh sách sản phẩm">
+      <div class="container">
+        <div class="catalog-toolbar">
+          <div id="category-filters" class="category-filters" role="tablist" aria-label="Lọc theo danh mục">
+            <button type="button" class="filter-chip is-active" data-category="Tất cả" role="tab" aria-selected="true">Tất cả</button>
+            <button type="button" class="filter-chip" data-category="Áo" role="tab" aria-selected="false">Áo</button>
+            <button type="button" class="filter-chip" data-category="Túi" role="tab" aria-selected="false">Túi</button>
+            <button type="button" class="filter-chip" data-category="Phụ kiện" role="tab" aria-selected="false">Phụ kiện</button>
+            <button type="button" class="filter-chip" data-category="Giày dép" role="tab" aria-selected="false">Giày dép</button>
+          </div>
+
+          <div class="catalog-right-controls">
+            <span id="results-count" class="results-count" aria-live="polite">Hiển thị 8 sản phẩm</span>
+            <label class="sort-wrap" for="sort-select">
+              <span class="sort-label">Sắp xếp:</span>
+              <select id="sort-select" class="sort-select" aria-label="Sắp xếp sản phẩm">
+                <option value="featured">Nổi bật</option>
+                <option value="price-asc">Giá: Thấp → Cao</option>
+                <option value="price-desc">Giá: Cao → Thấp</option>
+                <option value="discount">Đang giảm giá</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="product-grid" class="product-grid"></div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+              <path d="M8.5 11h5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2>Không tìm thấy sản phẩm phù hợp</h2>
+          <p>Thử đổi từ khóa tìm kiếm hoặc xóa bộ lọc danh mục hiện tại.</p>
+          <button id="reset-filters-btn" type="button" class="btn btn-primary">Xóa bộ lọc</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Member CTA Banner above footer -->
+    <section class="member-banner-section" aria-label="Ưu đãi thành viên">
+      <div class="container">
+        <div id="member-banner" class="member-banner">
+          <div id="member-banner-guest" class="member-banner-content">
+            <div class="member-banner-copy">
+              <span class="member-eyebrow">MỘC MEMBER • MIỄN PHÍ</span>
+              <h2>Đăng ký thành viên — Giảm ngay 15% &amp; đặt hàng nhanh hơn</h2>
+              <div class="member-banner-perks">
+                <span>Mã <strong>MEMBER15</strong> giảm 15%</span>
+                <span>Tự điền địa chỉ nhận hàng</span>
+                <span>Lưu lịch sử đơn hàng</span>
+              </div>
+            </div>
+            <div class="member-banner-actions">
+              <button id="banner-register-btn" type="button" class="btn btn-primary">Đăng ký miễn phí</button>
+              <button id="banner-login-btn" type="button" class="btn btn-secondary">Đăng nhập</button>
+            </div>
+          </div>
+
+          <div id="member-banner-member" class="member-banner-content" hidden>
+            <div class="member-banner-copy">
+              <span class="member-eyebrow">THÀNH VIÊN MỘC STUDIO</span>
+              <h2>Xin chào, <span id="member-banner-name"></span>!</h2>
+              <p class="member-banner-sub">
+                Bạn được dùng ưu đãi độc quyền <strong>MEMBER15</strong> (giảm 15% tối đa 150k), tự động điền thông tin giao hàng và theo dõi lịch sử đơn hàng.
+              </p>
+            </div>
+            <div class="member-banner-actions">
+              <button id="banner-apply-member-voucher" type="button" class="btn btn-primary">Dùng mã MEMBER15</button>
+              <button id="banner-account-btn" type="button" class="btn btn-secondary">Tài khoản &amp; đơn hàng</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>MỘC STUDIO</strong> — Demo cửa hàng tối giản tối ưu trải nghiệm người dùng.</p>
+      <p class="footer-note">
+        Mã ưu đãi thử: <code>GIAM10</code>, <code>CHAO50</code>, <code>FREESHIP</code>, <code>MEMBER15</code> •
+        <a href="admin/index.php" class="footer-admin-link">Trang quản trị (Admin)</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Quick View Modal -->
+  <div id="quick-view-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="qv-title" hidden>
+    <div class="modal-card qv-modal">
+      <button id="qv-close-btn" type="button" class="modal-close" aria-label="Đóng xem nhanh">&times;</button>
+      <div class="qv-grid">
+        <div class="qv-media">
+          <img id="qv-image" src="" alt="" />
+          <div class="qv-badges">
+            <span id="qv-tag" class="badge badge-tag" hidden></span>
+            <span id="qv-discount-badge" class="badge badge-sale" hidden></span>
+          </div>
+        </div>
+        <div class="qv-details">
+          <span id="qv-category" class="qv-category"></span>
+          <h2 id="qv-title" class="qv-title"></h2>
+          <div class="qv-meta">
+            <span class="meta-rating">★ <strong id="qv-rating"></strong></span>
+            <span class="meta-sep">•</span>
+            <span>Đã bán <span id="qv-sold"></span></span>
+          </div>
+          <div class="qv-price-row">
+            <span id="qv-price" class="qv-price"></span>
+            <span id="qv-original-price" class="qv-original-price" hidden></span>
+          </div>
+          <p id="qv-description" class="qv-description"></p>
+
+          <div class="qv-option-group">
+            <div class="qv-option-head">
+              <span id="qv-variant-label" class="qv-option-label">Phân loại</span>
+            </div>
+            <div id="qv-variants" class="variant-pills"></div>
+          </div>
+
+          <div class="qv-actions">
+            <div class="qty-stepper qty-stepper-lg" aria-label="Chọn số lượng">
+              <button id="qv-qty-dec" type="button" class="qty-btn" aria-label="Giảm số lượng">−</button>
+              <span id="qv-qty-value" class="qty-value">1</span>
+              <button id="qv-qty-inc" type="button" class="qty-btn" aria-label="Tăng số lượng">+</button>
+            </div>
+            <button id="qv-add-btn" type="button" class="btn btn-primary btn-grow">Thêm vào giỏ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Cart Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside
+    id="cart-drawer"
+    class="cart-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-drawer-title"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <h2 id="cart-drawer-title">Giỏ hàng</h2>
+        <span id="cart-drawer-count" class="drawer-count-pill">0 sản phẩm</span>
+      </div>
+      <div class="drawer-header-actions">
+        <button id="cart-clear-btn" type="button" class="text-danger-btn" hidden>Xóa tất cả</button>
+        <button id="cart-close-btn" type="button" class="icon-close-btn" aria-label="Đóng giỏ hàng">&times;</button>
+      </div>
+    </div>
+
+    <!-- Freeship progress bar -->
+    <div id="freeship-banner" class="freeship-banner">
+      <p id="freeship-text" class="freeship-text">Mua thêm 500.000₫ để được miễn phí vận chuyển</p>
+      <div class="freeship-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="freeship-bar-fill" class="freeship-fill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Select All Bar -->
+    <div id="cart-select-bar" class="cart-select-bar" hidden>
+      <label class="checkbox-label">
+        <input id="cart-select-all" type="checkbox" checked />
+        <span id="cart-select-all-label">Chọn tất cả (0/0)</span>
+      </label>
+    </div>
+
+    <!-- Cart Body -->
+    <div class="drawer-body">
+      <div id="cart-items" class="cart-items"></div>
+
+      <div id="cart-empty" class="cart-empty">
+        <div class="cart-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 7h12l1 13H5L6 7z" stroke-linejoin="round" />
+            <path d="M9 7V6a3 3 0 0 1 6 0v1" stroke-linecap="round" />
+          </svg>
+        </div>
+        <h3>Giỏ hàng đang trống</h3>
+        <p>Hãy chọn vài món đồ tối giản yêu thích để nhận ưu đãi Freeship nhé.</p>
+        <button id="cart-empty-shop-btn" type="button" class="btn btn-primary">Khám phá sản phẩm</button>
+      </div>
+    </div>
+
+    <!-- Cart Footer Summary -->
+    <div id="cart-footer" class="drawer-footer" hidden>
+      <div class="voucher-box">
+        <form id="voucher-form" class="voucher-form" novalidate>
+          <input
+            id="voucher-input"
+            type="text"
+            placeholder="Nhập mã giảm giá (VD: GIAM10)"
+            aria-label="Mã giảm giá"
+          />
+          <button id="voucher-apply-btn" type="submit" class="btn btn-secondary">Áp dụng</button>
+        </form>
+
+        <div id="voucher-chips" class="voucher-chips" aria-label="Mã giảm giá gợi ý">
+          <button type="button" class="voucher-chip" data-voucher="GIAM10">GIAM10 (-10%)</button>
+          <button type="button" class="voucher-chip" data-voucher="CHAO50">CHAO50 (-50k)</button>
+          <button type="button" class="voucher-chip" data-voucher="FREESHIP">FREESHIP</button>
+          <button type="button" class="voucher-chip voucher-chip-member" data-voucher="MEMBER15">MEMBER15 (-15% • TV)</button>
+        </div>
+
+        <div id="active-voucher-pill" class="active-voucher-pill" hidden>
+          <span>Đang áp dụng: <strong id="active-voucher-code"></strong></span>
+          <button id="voucher-remove-btn" type="button" class="voucher-remove-btn" aria-label="Gỡ mã giảm giá">&times;</button>
+        </div>
+
+        <p id="voucher-message" class="voucher-message" aria-live="polite" hidden></p>
+      </div>
+
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span>Số lượng đã chọn</span>
+          <strong id="summary-qty">0 sản phẩm</strong>
+        </div>
+        <div class="summary-row">
+          <span>Tạm tính</span>
+          <span id="summary-subtotal">0₫</span>
+        </div>
+        <div id="summary-discount-row" class="summary-row summary-discount" hidden>
+          <span>Giảm giá</span>
+          <span id="summary-discount">-0₫</span>
+        </div>
+        <div class="summary-row">
+          <span>Phí vận chuyển</span>
+          <span id="summary-shipping">0₫</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Tổng thanh toán</span>
+          <strong id="summary-total">0₫</strong>
+        </div>
+      </div>
+
+      <button id="checkout-open-btn" type="button" class="btn btn-primary btn-full">
+        Tiến hành đặt hàng
+      </button>
+    </div>
+  </aside>
+
+  <!-- 1-Step Checkout Modal -->
+  <div id="checkout-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
+    <div class="modal-card checkout-modal">
+      <button id="checkout-close-btn" type="button" class="modal-close" aria-label="Đóng đặt hàng">&times;</button>
+
+      <!-- Checkout Form View -->
+      <div id="checkout-form-view" class="checkout-grid">
+        <form id="checkout-form" class="checkout-form" novalidate>
+          <div class="checkout-header">
+            <span class="checkout-step-tag">Bước cuối • Nhanh gọn</span>
+            <h2 id="checkout-title">Thông tin giao hàng</h2>
+          </div>
+
+          <div id="checkout-login-hint" class="checkout-login-hint">
+            <span>Đã có tài khoản?</span>
+            <button id="checkout-login-btn" type="button" class="checkout-login-btn">
+              Đăng nhập để tự điền &amp; dùng mã MEMBER15
+            </button>
+          </div>
+
+          <div class="form-field">
+            <label for="customer-name">Họ và tên <span class="req">*</span></label>
+            <input id="customer-name" name="name" type="text" placeholder="Nguyễn Minh Anh" required />
+            <p id="error-name" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="customer-phone">Số điện thoại <span class="req">*</span></label>
+            <input id="customer-phone" name="phone" type="tel" inputmode="numeric" placeholder="0912345678" required />
+            <p id="error-phone" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="customer-address">Địa chỉ nhận hàng <span class="req">*</span></label>
+            <input id="customer-address" name="address" type="text" placeholder="Số 18 Lê Lợi, Quận 1, TP.HCM" required />
+            <p id="error-address" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="customer-note">Ghi chú (tùy chọn)</label>
+            <input id="customer-note" name="note" type="text" placeholder="VD: Giao giờ hành chính, gọi trước khi tới" />
+          </div>
+
+          <div class="form-field">
+            <span class="field-label">Phương thức thanh toán</span>
+            <div class="payment-options">
+              <label class="payment-card">
+                <input type="radio" name="paymentMethod" value="cod" checked />
+                <span>
+                  <strong>Thanh toán khi nhận hàng (COD)</strong>
+                  <small>Kiểm tra hàng trước khi thanh toán</small>
+                </span>
+              </label>
+              <label class="payment-card">
+                <input type="radio" name="paymentMethod" value="bank" />
+                <span>
+                  <strong>Chuyển khoản QR</strong>
+                  <small>Xác nhận tự động, không mất thêm phí</small>
+                </span>
+              </label>
+            </div>
+            <p id="bank-transfer-note" class="bank-note" hidden>
+              Thông tin VietQR sẽ hiển thị ngay sau khi bạn xác nhận đặt hàng.
+            </p>
+          </div>
+
+          <button id="checkout-submit-btn" type="submit" class="btn btn-primary btn-full">
+            Xác nhận đặt hàng
+          </button>
+        </form>
+
+        <aside class="checkout-summary" aria-label="Tóm tắt đơn hàng">
+          <h3>Đơn hàng của bạn</h3>
+          <div id="checkout-items-list" class="checkout-items-list"></div>
+          <div class="checkout-totals">
+            <div class="summary-row">
+              <span>Tổng số lượng</span>
+              <strong id="checkout-summary-qty">0 sản phẩm</strong>
+            </div>
+            <div class="summary-row">
+              <span>Tạm tính</span>
+              <span id="checkout-subtotal">0₫</span>
+            </div>
+            <div id="checkout-discount-row" class="summary-row summary-discount" hidden>
+              <span>Giảm giá</span>
+              <span id="checkout-discount">-0₫</span>
+            </div>
+            <div class="summary-row">
+              <span>Phí vận chuyển</span>
+              <span id="checkout-shipping">0₫</span>
+            </div>
+            <div class="summary-row summary-total">
+              <span>Tổng thanh toán</span>
+              <strong id="checkout-total">0₫</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Order Success View -->
+      <div id="checkout-success" class="checkout-success" hidden>
+        <div class="success-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h2>Đặt hàng thành công!</h2>
+        <p class="success-subtitle">
+          Cảm ơn bạn đã mua sắm tại <strong>MỘC STUDIO</strong>. Mã đơn hàng của bạn là:
+        </p>
+        <div id="order-code" class="order-code">#MC-000000</div>
+
+        <div class="order-receipt">
+          <div class="receipt-row">
+            <span>Người nhận</span>
+            <strong id="order-customer-name"></strong>
+          </div>
+          <div class="receipt-row">
+            <span>Số điện thoại</span>
+            <strong id="order-customer-phone"></strong>
+          </div>
+          <div class="receipt-row">
+            <span>Địa chỉ</span>
+            <strong id="order-customer-address"></strong>
+          </div>
+          <div class="receipt-row">
+            <span>Thanh toán</span>
+            <strong id="order-payment-label"></strong>
+          </div>
+          <div class="receipt-row receipt-total">
+            <span>Tổng thanh toán</span>
+            <strong id="order-total-paid"></strong>
+          </div>
+        </div>
+
+        <button id="order-continue-btn" type="button" class="btn btn-primary">Tiếp tục mua sắm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth & Member Account Modal -->
+  <div id="auth-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+    <div class="modal-card auth-modal">
+      <button id="auth-close-btn" type="button" class="modal-close" aria-label="Đóng cửa sổ tài khoản">&times;</button>
+
+      <!-- Guest View (Login / Register) -->
+      <div id="auth-guest-view">
+        <div class="auth-header">
+          <span class="auth-eyebrow">MỘC MEMBER</span>
+          <h2 id="auth-modal-title">Chào mừng đến MỘC STUDIO</h2>
+          <p class="auth-subtitle">Đăng ký miễn phí để nhận mã giảm 15% và lưu lịch sử đơn hàng.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Chọn đăng nhập hoặc đăng ký">
+          <button id="auth-tab-login" type="button" class="auth-tab is-active" role="tab" aria-selected="true">Đăng nhập</button>
+          <button id="auth-tab-register" type="button" class="auth-tab" role="tab" aria-selected="false">Đăng ký</button>
+        </div>
+
+        <form id="login-form" class="auth-form" novalidate>
+          <p id="login-error" class="form-alert" hidden></p>
+          <div class="form-field">
+            <label for="login-identifier">Số điện thoại hoặc Email</label>
+            <input id="login-identifier" type="text" placeholder="0912345678 hoặc ten@email.com" autocomplete="username" required />
+          </div>
+          <div class="form-field">
+            <label for="login-password">Mật khẩu</label>
+            <input id="login-password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Đăng nhập</button>
+        </form>
+
+        <form id="register-form" class="auth-form" novalidate hidden>
+          <p id="register-error" class="form-alert" hidden></p>
+          <div class="form-field">
+            <label for="reg-name">Họ và tên <span class="req">*</span></label>
+            <input id="reg-name" type="text" placeholder="Nguyễn Minh Anh" autocomplete="name" required />
+          </div>
+          <div class="form-field">
+            <label for="reg-identifier">Số điện thoại hoặc Email <span class="req">*</span></label>
+            <input id="reg-identifier" type="text" placeholder="0912345678 hoặc ten@email.com" autocomplete="username" required />
+          </div>
+          <div class="form-field">
+            <label for="reg-password">Mật khẩu (tối thiểu 6 ký tự) <span class="req">*</span></label>
+            <input id="reg-password" type="password" placeholder="••••••••" autocomplete="new-password" required />
+          </div>
+          <div class="form-field">
+            <label for="reg-address">Địa chỉ nhận hàng (tùy chọn)</label>
+            <input id="reg-address" type="text" placeholder="Số 18 Lê Lợi, Quận 1, TP.HCM" autocomplete="street-address" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Đăng ký &amp; nhận mã MEMBER15</button>
+        </form>
+
+        <p id="auth-disclaimer" class="auth-disclaimer">Tài khoản demo được lưu cục bộ trên trình duyệt của bạn.</p>
+      </div>
+
+      <!-- Logged-in Account View -->
+      <div id="auth-account-view" hidden>
+        <div class="account-header">
+          <div class="account-identity">
+            <span id="account-avatar-lg" class="account-avatar-lg">M</span>
+            <div>
+              <h2 id="account-display-name" class="account-name">Thành viên</h2>
+              <p id="account-identifier-text" class="account-identifier"></p>
+            </div>
+          </div>
+          <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Đăng xuất</button>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Quản lý tài khoản">
+          <button id="acc-tab-profile" type="button" class="auth-tab is-active" role="tab" aria-selected="true">
+            Thông tin &amp; ưu đãi
+          </button>
+          <button id="acc-tab-orders" type="button" class="auth-tab" role="tab" aria-selected="false">
+            Lịch sử đơn hàng <span id="acc-orders-count" class="tab-badge">0</span>
+          </button>
+        </div>
+
+        <div id="account-profile-panel">
+          <div class="member-perk-card">
+            <div>
+              <span class="member-perk-tag">Ưu đãi thành viên</span>
+              <strong>MEMBER15</strong>
+              <p>Giảm 15% tối đa 150.000₫ cho mọi đơn hàng.</p>
+            </div>
+            <button id="account-apply-voucher-btn" type="button" class="btn btn-primary btn-sm">Áp dụng vào giỏ</button>
+          </div>
+
+          <form id="profile-form" class="auth-form" novalidate>
+            <div class="form-field">
+              <label for="profile-name">Họ và tên</label>
+              <input id="profile-name" type="text" required />
+            </div>
+            <div class="form-field">
+              <label for="profile-phone">Số điện thoại mặc định</label>
+              <input id="profile-phone" type="tel" inputmode="numeric" placeholder="0912345678" />
+            </div>
+            <div class="form-field">
+              <label for="profile-address">Địa chỉ nhận hàng mặc định</label>
+              <input id="profile-address" type="text" placeholder="Nhập địa chỉ để tự điền khi thanh toán" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Lưu thông tin</button>
+            <p id="profile-saved-msg" class="profile-saved-msg" hidden>Đã cập nhật thông tin tài khoản.</p>
+          </form>
+        </div>
+
+        <div id="account-orders-panel" hidden>
+          <div id="account-orders-list" class="orders-list"></div>
+          <div id="account-orders-empty" class="orders-empty" hidden>
+            <p>Bạn chưa có đơn hàng nào.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
