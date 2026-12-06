@@ -4,29 +4,34 @@ declare(strict_types=1);
 const SHOP_FREESHIP_THRESHOLD = 500000;
 const SHOP_DEFAULT_SHIPPING_FEE = 30000;
 const VOUCHER_SEASONS = [
-    'Quanh năm',
-    'Mùa Xuân',
-    'Mùa Hè',
-    'Mùa Thu',
-    'Mùa Đông',
-    'Thu Đông',
-    'Tết Nguyên Đán',
-    'Black Friday',
-    'Giáng Sinh',
-    'Thành viên',
+    'Quanh năm', 'Mùa Xuân', 'Mùa Hè', 'Mùa Thu', 'Mùa Đông',
+    'Thu Đông', 'Tết Nguyên Đán', 'Black Friday', 'Giáng Sinh', 'Thành viên',
+];
+const ORDER_STATUS_LABELS = [
+    'pending' => 'Chờ xác nhận',
+    'confirmed' => 'Đã xác nhận',
+    'shipping' => 'Đang giao',
+    'completed' => 'Hoàn thành',
+    'cancelled' => 'Đã hủy',
 ];
 
 function start_app_session(): void
 {
     if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-        session_set_cookie_params([
-            'lifetime' => 0,
-            'path' => '/',
-            'httponly' => true,
-            'samesite' => 'Lax',
-        ]);
+        session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
         session_start();
     }
+}
+
+function destroy_app_session(): void
+{
+    start_app_session();
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], (bool)$p['secure'], (bool)$p['httponly']);
+    }
+    session_destroy();
 }
 
 function h(?string $value): string
@@ -37,8 +42,7 @@ function h(?string $value): string
 function format_vnd(int|float $amount): string
 {
     $num = (int)round($amount);
-    $sign = $num < 0 ? '-' : '';
-    return $sign . number_format(abs($num), 0, ',', '.') . '₫';
+    return ($num < 0 ? '-' : '') . number_format(abs($num), 0, ',', '.') . '₫';
 }
 
 function json_response(array $payload, int $status = 200): never
@@ -68,10 +72,9 @@ function normalize_identifier(string $value): string
     if ($trimmed === '') {
         return '';
     }
-    if (str_contains($trimmed, '@')) {
-        return mb_strtolower($trimmed, 'UTF-8');
-    }
-    return (string)preg_replace('/[\s.\-]+/', '', $trimmed);
+    return str_contains($trimmed, '@')
+        ? mb_strtolower($trimmed, 'UTF-8')
+        : (string)preg_replace('/[\s.\-]+/', '', $trimmed);
 }
 
 function is_valid_email(string $value): bool
@@ -81,44 +84,23 @@ function is_valid_email(string $value): bool
 
 function is_valid_phone(string $value): bool
 {
-    $cleaned = (string)preg_replace('/[\s.\-]+/', '', trim($value));
-    return preg_match('/^\d{9,11}$/', $cleaned) === 1;
+    return preg_match('/^\d{9,11}$/', (string)preg_replace('/[\s.\-]+/', '', trim($value))) === 1;
 }
 
 function slugify_vn(string $text): string
 {
-    $map = [
-        'à' => 'a', 'á' => 'a', 'ạ' => 'a', 'ả' => 'a', 'ã' => 'a',
-        'â' => 'a', 'ầ' => 'a', 'ấ' => 'a', 'ậ' => 'a', 'ẩ' => 'a', 'ẫ' => 'a',
-        'ă' => 'a', 'ằ' => 'a', 'ắ' => 'a', 'ặ' => 'a', 'ẳ' => 'a', 'ẵ' => 'a',
-        'è' => 'e', 'é' => 'e', 'ẹ' => 'e', 'ẻ' => 'e', 'ẽ' => 'e',
-        'ê' => 'e', 'ề' => 'e', 'ế' => 'e', 'ệ' => 'e', 'ể' => 'e', 'ễ' => 'e',
-        'ì' => 'i', 'í' => 'i', 'ị' => 'i', 'ỉ' => 'i', 'ĩ' => 'i',
-        'ò' => 'o', 'ó' => 'o', 'ọ' => 'o', 'ỏ' => 'o', 'õ' => 'o',
-        'ô' => 'o', 'ồ' => 'o', 'ố' => 'o', 'ộ' => 'o', 'ổ' => 'o', 'ỗ' => 'o',
-        'ơ' => 'o', 'ờ' => 'o', 'ớ' => 'o', 'ợ' => 'o', 'ở' => 'o', 'ỡ' => 'o',
-        'ù' => 'u', 'ú' => 'u', 'ụ' => 'u', 'ủ' => 'u', 'ũ' => 'u',
-        'ư' => 'u', 'ừ' => 'u', 'ứ' => 'u', 'ự' => 'u', 'ử' => 'u', 'ữ' => 'u',
-        'ỳ' => 'y', 'ý' => 'y', 'ỵ' => 'y', 'ỷ' => 'y', 'ỹ' => 'y',
-        'đ' => 'd',
-        'À' => 'a', 'Á' => 'a', 'Ạ' => 'a', 'Ả' => 'a', 'Ã' => 'a',
-        'Â' => 'a', 'Ầ' => 'a', 'Ấ' => 'a', 'Ậ' => 'a', 'Ẩ' => 'a', 'Ẫ' => 'a',
-        'Ă' => 'a', 'Ằ' => 'a', 'Ắ' => 'a', 'Ặ' => 'a', 'Ẳ' => 'a', 'Ẵ' => 'a',
-        'È' => 'e', 'É' => 'e', 'Ẹ' => 'e', 'Ẻ' => 'e', 'Ẽ' => 'e',
-        'Ê' => 'e', 'Ề' => 'e', 'Ế' => 'e', 'Ệ' => 'e', 'Ể' => 'e', 'Ễ' => 'e',
-        'Ì' => 'i', 'Í' => 'i', 'Ị' => 'i', 'Ỉ' => 'i', 'Ĩ' => 'i',
-        'Ò' => 'o', 'Ó' => 'o', 'Ọ' => 'o', 'Ỏ' => 'o', 'Õ' => 'o',
-        'Ô' => 'o', 'Ồ' => 'o', 'Ố' => 'o', 'Ộ' => 'o', 'Ổ' => 'o', 'Ỗ' => 'o',
-        'Ơ' => 'o', 'Ờ' => 'o', 'Ớ' => 'o', 'Ợ' => 'o', 'Ở' => 'o', 'Ỡ' => 'o',
-        'Ù' => 'u', 'Ú' => 'u', 'Ụ' => 'u', 'Ủ' => 'u', 'Ũ' => 'u',
-        'Ư' => 'u', 'Ừ' => 'u', 'Ứ' => 'u', 'Ự' => 'u', 'Ử' => 'u', 'Ữ' => 'u',
-        'Ỳ' => 'y', 'Ý' => 'y', 'Ỵ' => 'y', 'Ỷ' => 'y', 'Ỹ' => 'y',
-        'Đ' => 'd',
+    $lower = mb_strtolower($text, 'UTF-8');
+    $groups = [
+        '/[àáạảãâầấậẩẫăằắặẳẵ]/u' => 'a',
+        '/[èéẹẻẽêềếệểễ]/u' => 'e',
+        '/[ìíịỉĩ]/u' => 'i',
+        '/[òóọỏõôồốộổỗơờớợởỡ]/u' => 'o',
+        '/[ùúụủũưừứựửữ]/u' => 'u',
+        '/[ỳýỵỷỹ]/u' => 'y',
+        '/đ/u' => 'd',
     ];
-    $ascii = strtr($text, $map);
-    $lower = strtolower($ascii);
-    $slug = (string)preg_replace('/[^a-z0-9]+/', '-', $lower);
-    $slug = trim($slug, '-');
+    $ascii = (string)preg_replace(array_keys($groups), array_values($groups), $lower);
+    $slug = trim((string)preg_replace('/[^a-z0-9]+/', '-', $ascii), '-');
     return $slug !== '' ? $slug : 'san-pham-' . time();
 }
 
@@ -145,16 +127,13 @@ function current_user(PDO $pdo): ?array
     if (!$userId) {
         return null;
     }
-
     $stmt = $pdo->prepare('SELECT id, name, identifier, email, phone, address, role, is_active, created_at FROM users WHERE id = :id LIMIT 1');
     $stmt->execute([':id' => (int)$userId]);
     $user = $stmt->fetch();
-
     if (!$user || (int)$user['is_active'] !== 1) {
         unset($_SESSION['user_id']);
         return null;
     }
-
     return $user;
 }
 
@@ -168,115 +147,100 @@ function require_admin_page(PDO $pdo): array
     return $user;
 }
 
-function require_admin_api(PDO $pdo): array
-{
-    $user = current_user($pdo);
-    if (!$user || $user['role'] !== 'admin') {
-        json_response(['ok' => false, 'message' => 'Bạn không có quyền quản trị.'], 403);
-    }
-    return $user;
-}
-
 function get_voucher_status(array $voucher, ?string $today = null): string
 {
     if ((int)($voucher['is_active'] ?? 0) !== 1) {
         return 'inactive';
     }
-    $refDate = $today ?: date('Y-m-d');
-    $startsAt = $voucher['starts_at'] ?? ($voucher['startsAt'] ?? null);
-    $endsAt = $voucher['ends_at'] ?? ($voucher['endsAt'] ?? null);
-
-    if (!empty($startsAt) && $refDate < $startsAt) {
+    $ref = $today ?: date('Y-m-d');
+    $starts = $voucher['starts_at'] ?? ($voucher['startsAt'] ?? null);
+    $ends = $voucher['ends_at'] ?? ($voucher['endsAt'] ?? null);
+    if (!empty($starts) && $ref < $starts) {
         return 'upcoming';
     }
-    if (!empty($endsAt) && $refDate > $endsAt) {
+    if (!empty($ends) && $ref > $ends) {
         return 'expired';
     }
     return 'active';
+}
+
+function render_voucher_status_pill(string $status): string
+{
+    [$cls, $label] = match ($status) {
+        'active' => ['pill-green', 'Đang chạy'],
+        'upcoming' => ['pill-amber', 'Sắp diễn ra'],
+        'expired' => ['pill-red', 'Hết hạn'],
+        default => ['pill-neutral', 'Đã tắt'],
+    };
+    return '<span class="pill ' . $cls . '">' . $label . '</span>';
 }
 
 function calculate_order_totals(array $items, ?array $voucher, bool $isMember, ?string $today = null): array
 {
     $subtotal = 0;
     $totalQty = 0;
-
     foreach ($items as $item) {
-        $price = max(0, (int)($item['unit_price'] ?? 0));
         $qty = max(0, (int)($item['qty'] ?? 0));
         $totalQty += $qty;
-        $subtotal += $price * $qty;
+        $subtotal += max(0, (int)($item['unit_price'] ?? 0)) * $qty;
     }
 
     $discount = 0;
     $appliedVoucher = null;
-    $voucherWarning = '';
-
+    $warning = '';
     if ($voucher !== null) {
         $status = get_voucher_status($voucher, $today);
         $code = (string)($voucher['code'] ?? '');
-        $minSubtotal = (int)($voucher['min_subtotal'] ?? ($voucher['minSubtotal'] ?? 0));
+        $minSub = (int)($voucher['min_subtotal'] ?? ($voucher['minSubtotal'] ?? 0));
         $memberOnly = (int)($voucher['member_only'] ?? ($voucher['memberOnly'] ?? 0)) === 1;
 
         if ($status === 'inactive') {
-            $voucherWarning = "Mã {$code} hiện đang tạm khóa.";
+            $warning = "Mã {$code} hiện đang tạm khóa.";
         } elseif ($status === 'upcoming') {
-            $starts = (string)($voucher['starts_at'] ?? '');
-            $voucherWarning = "Mã {$code} chưa bắt đầu (hiệu lực từ {$starts}).";
+            $warning = "Mã {$code} chưa bắt đầu (hiệu lực từ " . ($voucher['starts_at'] ?? '') . ').';
         } elseif ($status === 'expired') {
-            $voucherWarning = "Mã {$code} đã hết hạn áp dụng.";
+            $warning = "Mã {$code} đã hết hạn áp dụng.";
         } elseif ($memberOnly && !$isMember) {
-            $voucherWarning = "Mã {$code} chỉ áp dụng cho thành viên đã đăng nhập.";
-        } elseif ($subtotal < $minSubtotal) {
-            $missing = $minSubtotal - $subtotal;
-            $voucherWarning = "Mã {$code} áp dụng cho đơn từ " . format_vnd($minSubtotal) . ' (cần thêm ' . format_vnd($missing) . ').';
+            $warning = "Mã {$code} chỉ áp dụng cho thành viên đã đăng nhập.";
+        } elseif ($subtotal < $minSub) {
+            $warning = "Mã {$code} áp dụng cho đơn từ " . format_vnd($minSub) . ' (cần thêm ' . format_vnd($minSub - $subtotal) . ').';
         } else {
             $appliedVoucher = $voucher;
             $type = (string)($voucher['type'] ?? 'percent');
-            $value = (int)($voucher['value'] ?? 0);
-            $maxDiscount = $voucher['max_discount'] ?? ($voucher['maxDiscount'] ?? null);
-
+            $val = (int)($voucher['value'] ?? 0);
+            $max = $voucher['max_discount'] ?? ($voucher['maxDiscount'] ?? null);
             if ($type === 'percent') {
-                $discount = (int)round(($subtotal * $value) / 100);
-                if ($maxDiscount !== null && (int)$maxDiscount > 0) {
-                    $discount = min($discount, (int)$maxDiscount);
+                $discount = (int)round(($subtotal * $val) / 100);
+                if ($max !== null && (int)$max > 0) {
+                    $discount = min($discount, (int)$max);
                 }
             } elseif ($type === 'fixed') {
-                $discount = $value;
+                $discount = $val;
             }
             $discount = min($subtotal, max(0, $discount));
         }
     }
 
-    $shippingFee = 0;
-    if ($totalQty > 0) {
-        $hasFreeshipVoucher = $appliedVoucher !== null && ($appliedVoucher['type'] ?? '') === 'freeship';
-        if ($subtotal >= SHOP_FREESHIP_THRESHOLD || $hasFreeshipVoucher) {
-            $shippingFee = 0;
-        } else {
-            $shippingFee = SHOP_DEFAULT_SHIPPING_FEE;
-        }
-    }
-
-    $finalTotal = max(0, $subtotal - $discount) + $shippingFee;
+    $hasFreeship = $appliedVoucher !== null && ($appliedVoucher['type'] ?? '') === 'freeship';
+    $shippingFee = ($totalQty > 0 && $subtotal < SHOP_FREESHIP_THRESHOLD && !$hasFreeship) ? SHOP_DEFAULT_SHIPPING_FEE : 0;
 
     return [
         'totalQty' => $totalQty,
         'subtotal' => $subtotal,
         'discount' => $discount,
         'shippingFee' => $shippingFee,
-        'finalTotal' => $finalTotal,
+        'finalTotal' => max(0, $subtotal - $discount) + $shippingFee,
         'appliedVoucher' => $appliedVoucher,
-        'voucherWarning' => $voucherWarning,
+        'voucherWarning' => $warning,
     ];
 }
 
 function format_product_for_api(array $row): array
 {
     $variants = json_decode((string)($row['variants_json'] ?? '[]'), true);
-    if (!is_array($variants) || count($variants) === 0) {
+    if (!is_array($variants) || !$variants) {
         $variants = ['Tiêu chuẩn'];
     }
-
     return [
         'dbId' => (int)$row['id'],
         'id' => (string)$row['slug'],
@@ -323,103 +287,87 @@ function format_user_for_api(array $row): array
     ];
 }
 
+function fetch_order_items_map(PDO $pdo, array $orders): array
+{
+    if (!$orders) {
+        return [];
+    }
+    $ids = array_map(static fn(array $o): int => (int)$o['id'], $orders);
+    $stmt = $pdo->prepare('SELECT * FROM order_items WHERE order_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY id ASC');
+    $stmt->execute($ids);
+    $map = [];
+    foreach ($stmt->fetchAll() as $it) {
+        $map[(int)$it['order_id']][] = $it;
+    }
+    return $map;
+}
+
 function fetch_user_orders(PDO $pdo, int $userId): array
 {
     $stmt = $pdo->prepare('SELECT * FROM orders WHERE user_id = :uid ORDER BY created_at DESC, id DESC LIMIT 30');
     $stmt->execute([':uid' => $userId]);
     $orders = $stmt->fetchAll();
+    $itemsByOrder = fetch_order_items_map($pdo, $orders);
 
-    if (!$orders) {
-        return [];
-    }
-
-    $orderIds = array_map(static fn(array $o): int => (int)$o['id'], $orders);
-    $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
-    $itemsStmt = $pdo->prepare("SELECT * FROM order_items WHERE order_id IN ({$placeholders}) ORDER BY id ASC");
-    $itemsStmt->execute($orderIds);
-    $allItems = $itemsStmt->fetchAll();
-
-    $itemsByOrder = [];
-    foreach ($allItems as $it) {
-        $oid = (int)$it['order_id'];
-        $itemsByOrder[$oid][] = [
+    return array_map(static function (array $o) use ($itemsByOrder): array {
+        $items = array_map(static fn(array $it): array => [
             'name' => (string)$it['product_name'],
             'variant' => (string)$it['variant'],
             'qty' => (int)$it['qty'],
             'price' => (int)$it['unit_price'],
-        ];
-    }
+        ], $itemsByOrder[(int)$o['id']] ?? []);
 
-    $result = [];
-    foreach ($orders as $order) {
-        $oid = (int)$order['id'];
-        $paymentLabel = ($order['payment_method'] ?? 'cod') === 'bank'
-            ? 'Chuyển khoản QR'
-            : 'Thanh toán khi nhận hàng (COD)';
-        $result[] = [
-            'id' => (string)$order['order_code'],
-            'createdAt' => (string)$order['created_at'],
-            'status' => (string)$order['status'],
-            'items' => $itemsByOrder[$oid] ?? [],
-            'totalQty' => (int)$order['total_qty'],
-            'subtotal' => (int)$order['subtotal'],
-            'discount' => (int)$order['discount'],
-            'shippingFee' => (int)$order['shipping_fee'],
-            'total' => (int)$order['final_total'],
-            'paymentLabel' => $paymentLabel,
-            'voucherCode' => (string)$order['voucher_code'],
+        return [
+            'id' => (string)$o['order_code'],
+            'createdAt' => (string)$o['created_at'],
+            'status' => (string)$o['status'],
+            'items' => $items,
+            'totalQty' => (int)$o['total_qty'],
+            'subtotal' => (int)$o['subtotal'],
+            'discount' => (int)$o['discount'],
+            'shippingFee' => (int)$o['shipping_fee'],
+            'total' => (int)$o['final_total'],
+            'paymentLabel' => ($o['payment_method'] ?? 'cod') === 'bank' ? 'Chuyển khoản QR' : 'Thanh toán khi nhận hàng (COD)',
+            'voucherCode' => (string)$o['voucher_code'],
         ];
-    }
-
-    return $result;
+    }, $orders);
 }
 
 function handle_product_image_upload(array $file): array
 {
-    $errorCode = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
-    if ($errorCode === UPLOAD_ERR_NO_FILE) {
+    $err = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($err === UPLOAD_ERR_NO_FILE) {
         return ['ok' => false, 'path' => '', 'error' => ''];
     }
-    if ($errorCode !== UPLOAD_ERR_OK) {
-        return ['ok' => false, 'path' => '', 'error' => 'Không thể tải ảnh lên (mã lỗi ' . $errorCode . ').'];
+    if ($err !== UPLOAD_ERR_OK) {
+        return ['ok' => false, 'path' => '', 'error' => "Không thể tải ảnh lên (mã lỗi {$err})."];
     }
-
-    $tmpName = (string)($file['tmp_name'] ?? '');
+    $tmp = (string)($file['tmp_name'] ?? '');
     $size = (int)($file['size'] ?? 0);
     if ($size <= 0 || $size > 5 * 1024 * 1024) {
         return ['ok' => false, 'path' => '', 'error' => 'Ảnh tải lên phải nhỏ hơn 5MB.'];
     }
-
-    $origName = (string)($file['name'] ?? '');
-    $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
-    $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
-    if (!in_array($ext, $allowedExts, true)) {
+    $ext = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
         return ['ok' => false, 'path' => '', 'error' => 'Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF.'];
     }
-
-    if (@getimagesize($tmpName) === false) {
+    if (@getimagesize($tmp) === false) {
         return ['ok' => false, 'path' => '', 'error' => 'Tệp tải lên không phải là ảnh hợp lệ.'];
     }
-
-    $uploadDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'uploads';
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0775, true);
+    $dir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'uploads';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0775, true);
     }
-
-    $fileName = 'prod-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
-    $destPath = $uploadDir . DIRECTORY_SEPARATOR . $fileName;
-
-    if (!move_uploaded_file($tmpName, $destPath)) {
+    $name = 'prod-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
+    if (!move_uploaded_file($tmp, $dir . DIRECTORY_SEPARATOR . $name)) {
         return ['ok' => false, 'path' => '', 'error' => 'Không lưu được tệp ảnh vào thư mục uploads.'];
     }
-
-    return ['ok' => true, 'path' => 'assets/uploads/' . $fileName, 'error' => ''];
+    return ['ok' => true, 'path' => 'assets/uploads/' . $name, 'error' => ''];
 }
 
 function admin_image_src(string $path): string
 {
-    if (preg_match('#^https?://#i', $path) === 1 || str_starts_with($path, 'data:')) {
-        return $path;
-    }
-    return '../' . ltrim($path, '/');
+    return (preg_match('#^https?://#i', $path) === 1 || str_starts_with($path, 'data:'))
+        ? $path
+        : '../' . ltrim($path, '/');
 }

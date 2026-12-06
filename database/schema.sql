@@ -1,11 +1,8 @@
-CREATE DATABASE IF NOT EXISTS `moc_studio`
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
+CREATE DATABASE IF NOT EXISTS `moc_studio` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `moc_studio`;
 
 CREATE TABLE IF NOT EXISTS `users` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` VARCHAR(120) NOT NULL,
   `identifier` VARCHAR(190) NOT NULL,
   `email` VARCHAR(190) NOT NULL DEFAULT '',
@@ -15,13 +12,12 @@ CREATE TABLE IF NOT EXISTS `users` (
   `role` ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_users_identifier` (`identifier`),
   KEY `idx_users_role` (`role`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `products` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `slug` VARCHAR(160) NOT NULL,
   `name` VARCHAR(180) NOT NULL,
   `category` VARCHAR(80) NOT NULL,
@@ -37,14 +33,13 @@ CREATE TABLE IF NOT EXISTS `products` (
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_products_slug` (`slug`),
   KEY `idx_products_category` (`category`),
   KEY `idx_products_active` (`is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `vouchers` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `code` VARCHAR(40) NOT NULL,
   `label` VARCHAR(180) NOT NULL,
   `season` VARCHAR(60) NOT NULL DEFAULT 'Quanh năm',
@@ -57,14 +52,13 @@ CREATE TABLE IF NOT EXISTS `vouchers` (
   `ends_at` DATE NULL DEFAULT NULL,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_vouchers_code` (`code`),
   KEY `idx_vouchers_season` (`season`),
   KEY `idx_vouchers_active` (`is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `orders` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `order_code` VARCHAR(32) NOT NULL,
   `user_id` INT UNSIGNED NULL DEFAULT NULL,
   `customer_name` VARCHAR(120) NOT NULL,
@@ -80,7 +74,6 @@ CREATE TABLE IF NOT EXISTS `orders` (
   `final_total` INT UNSIGNED NOT NULL DEFAULT 0,
   `status` ENUM('pending', 'confirmed', 'shipping', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_orders_code` (`order_code`),
   KEY `idx_orders_user_id` (`user_id`),
   KEY `idx_orders_created` (`created_at`),
@@ -88,7 +81,7 @@ CREATE TABLE IF NOT EXISTS `orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `order_items` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `order_id` INT UNSIGNED NOT NULL,
   `product_id` INT UNSIGNED NULL DEFAULT NULL,
   `product_name` VARCHAR(180) NOT NULL,
@@ -96,7 +89,6 @@ CREATE TABLE IF NOT EXISTS `order_items` (
   `unit_price` INT UNSIGNED NOT NULL DEFAULT 0,
   `qty` INT UNSIGNED NOT NULL DEFAULT 1,
   `line_total` INT UNSIGNED NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
   KEY `idx_order_items_order_id` (`order_id`),
   CONSTRAINT `fk_order_items_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

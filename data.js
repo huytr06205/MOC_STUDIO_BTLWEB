@@ -10,37 +10,10 @@
     sessionStorageKey: 'moc_studio_session_v1',
     ordersStorageKey: 'moc_studio_orders_v1',
     vouchers: {
-      GIAM10: {
-        code: 'GIAM10',
-        label: 'Giảm 10% (tối đa 100k)',
-        type: 'percent',
-        value: 10,
-        maxDiscount: 100000,
-        minSubtotal: 0,
-      },
-      MEMBER15: {
-        code: 'MEMBER15',
-        label: 'Giảm 15% thành viên (tối đa 150k)',
-        type: 'percent',
-        value: 15,
-        maxDiscount: 150000,
-        minSubtotal: 0,
-        memberOnly: true,
-      },
-      CHAO50: {
-        code: 'CHAO50',
-        label: 'Giảm 50k cho đơn từ 300k',
-        type: 'fixed',
-        value: 50000,
-        minSubtotal: 300000,
-      },
-      FREESHIP: {
-        code: 'FREESHIP',
-        label: 'Miễn phí vận chuyển',
-        type: 'freeship',
-        value: 0,
-        minSubtotal: 0,
-      },
+      GIAM10: { code: 'GIAM10', label: 'Giảm 10% (tối đa 100k)', type: 'percent', value: 10, maxDiscount: 100000, minSubtotal: 0 },
+      MEMBER15: { code: 'MEMBER15', label: 'Giảm 15% thành viên (tối đa 150k)', type: 'percent', value: 15, maxDiscount: 150000, minSubtotal: 0, memberOnly: true },
+      CHAO50: { code: 'CHAO50', label: 'Giảm 50k cho đơn từ 300k', type: 'fixed', value: 50000, minSubtotal: 300000 },
+      FREESHIP: { code: 'FREESHIP', label: 'Miễn phí vận chuyển', type: 'freeship', value: 0, minSubtotal: 0 },
     },
   };
 
@@ -57,8 +30,7 @@
       variantLabel: 'Kích thước',
       variants: ['S', 'M', 'L', 'XL'],
       image: 'assets/images/ao-thun.png',
-      description:
-        'Chất liệu cotton 250gsm dày dặn, thoáng mát và giữ form chuẩn sau nhiều lần giặt. Phom dáng suông dễ phối cùng quần jeans, kaki hoặc mặc layer hằng ngày.',
+      description: 'Chất liệu cotton 250gsm dày dặn, thoáng mát và giữ form chuẩn sau nhiều lần giặt. Phom dáng suông dễ phối cùng quần jeans, kaki hoặc mặc layer hằng ngày.',
     },
     {
       id: 'ao-so-mi-linen-trang',
@@ -72,8 +44,7 @@
       variantLabel: 'Kích thước',
       variants: ['S', 'M', 'L'],
       image: 'assets/images/ao-so-mi.png',
-      description:
-        'Vải linen pha cotton mềm nhẹ, hạn chế nhăn và thấm hút mồ hôi tốt cho khí hậu nhiệt đới. Thiết kế cổ đứng tối giản phù hợp cả đi làm lẫn dạo phố.',
+      description: 'Vải linen pha cotton mềm nhẹ, hạn chế nhăn và thấm hút mồ hôi tốt cho khí hậu nhiệt đới. Thiết kế cổ đứng tối giản phù hợp cả đi làm lẫn dạo phố.',
     },
     {
       id: 'ao-khoac-kaki',
@@ -87,8 +58,7 @@
       variantLabel: 'Kích thước',
       variants: ['M', 'L', 'XL'],
       image: 'assets/images/ao-khoac.png',
-      description:
-        'Kaki dệt chéo bền chắc màu cát ấm, có hai túi hộp trước tiện dụng và đường may hai kim sắc nét. Dễ dàng khoác ngoài áo thun cho những ngày se lạnh hoặc tránh nắng.',
+      description: 'Kaki dệt chéo bền chắc màu cát ấm, có hai túi hộp trước tiện dụng và đường may hai kim sắc nét. Dễ dàng khoác ngoài áo thun cho những ngày se lạnh hoặc tránh nắng.',
     },
     {
       id: 'tui-tote-canvas',
@@ -102,8 +72,7 @@
       variantLabel: 'Màu sắc',
       variants: ['Kem', 'Đen', 'Xanh rêu'],
       image: 'assets/images/tui-tote.png',
-      description:
-        'Vải bố canvas 14oz đứng dáng, vừa vặn laptop 14 inch, sổ tay và bình nước cá nhân. Bên trong có ngăn nhỏ khóa kéo giúp cất gọn chìa khóa và thẻ xe.',
+      description: 'Vải bố canvas 14oz đứng dáng, vừa vặn laptop 14 inch, sổ tay và bình nước cá nhân. Bên trong có ngăn nhỏ khóa kéo giúp cất gọn chìa khóa và thẻ xe.',
     },
     {
       id: 'balo-toi-gian',
@@ -117,8 +86,7 @@
       variantLabel: 'Màu sắc',
       variants: ['Đen nhám', 'Xám ghi'],
       image: 'assets/images/balo.png',
-      description:
-        'Thiết kế gọn gàng với chất liệu vải trượt nước nhẹ, ngăn chống sốc riêng cho laptop 15 inch và quai đeo đệm êm giảm áp lực vai khi di chuyển cả ngày.',
+      description: 'Thiết kế gọn gàng với chất liệu vải trượt nước nhẹ, ngăn chống sốc riêng cho laptop 15 inch và quai đeo đệm êm giảm áp lực vai khi di chuyển cả ngày.',
     },
     {
       id: 'mu-luoi-trai',
@@ -132,8 +100,7 @@
       variantLabel: 'Màu sắc',
       variants: ['Be', 'Đen', 'Navy'],
       image: 'assets/images/mu-luoi-trai.png',
-      description:
-        'Bề mặt cotton wash mềm mại tự nhiên, vành cong nhẹ tôn dáng khuôn mặt. Khóa gài kim loại phía sau giúp điều chỉnh kích cỡ linh hoạt cho nhiều vòng đầu.',
+      description: 'Bề mặt cotton wash mềm mại tự nhiên, vành cong nhẹ tôn dáng khuôn mặt. Khóa gài kim loại phía sau giúp điều chỉnh kích cỡ linh hoạt cho nhiều vòng đầu.',
     },
     {
       id: 'kinh-mat-acetate',
@@ -147,8 +114,7 @@
       variantLabel: 'Màu sắc',
       variants: ['Đen bóng', 'Đồi mồi'],
       image: 'assets/images/kinh-mat.svg',
-      description:
-        'Gọng acetate đúc nhẹ tay và bền màu, tròng kính chống tia UV400 bảo vệ mắt hiệu quả khi lái xe hoặc hoạt động ngoài trời. Kèm hộp đựng và khăn lau microfiber.',
+      description: 'Gọng acetate đúc nhẹ tay và bền màu, tròng kính chống tia UV400 bảo vệ mắt hiệu quả khi lái xe hoặc hoạt động ngoài trời. Kèm hộp đựng và khăn lau microfiber.',
     },
     {
       id: 'giay-sneaker-canvas',
@@ -162,8 +128,7 @@
       variantLabel: 'Size giày',
       variants: ['39', '40', '41', '42'],
       image: 'assets/images/giay-sneaker.png',
-      description:
-        'Thân giày canvas thoáng khí kết hợp đế cao su lưu hóa êm chân và bám đường tốt. Tông trắng ngà cổ điển dễ phối cùng mọi trang phục thường nhật.',
+      description: 'Thân giày canvas thoáng khí kết hợp đế cao su lưu hóa êm chân và bám đường tốt. Tông trắng ngà cổ điển dễ phối cùng mọi trang phục thường nhật.',
     },
   ];
 
