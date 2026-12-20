@@ -1,0 +1,2 @@
+# Đặt trang tổng quan mặc định khi truy cập thư mục quan_tri/
+DirectoryIndex trang_chu_quan_tri.php index.php

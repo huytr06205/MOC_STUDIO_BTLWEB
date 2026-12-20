@@ -1,0 +1,14 @@
+# Đặt file mở mặc định khi truy cập thư mục gốc
+DirectoryIndex trang_chu.html index.html
+
+# Nén dữ liệu văn bản giúp tải trang nhanh hơn
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# Lưu bộ nhớ đệm (cache) cho file tĩnh trong 7 ngày
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|png|jpe?g|webp|gif|svg)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
